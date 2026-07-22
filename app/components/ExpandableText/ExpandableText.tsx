@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { truncate } from "@/lib/utils/truncate";
 
 interface ExpandableTextProps {
@@ -26,15 +26,16 @@ export default function ExpandableText({
 }: ExpandableTextProps) {
   const { text: preview, isTruncated } = truncate({ value: text, maxLength });
   const [expanded, setExpanded] = useState(false);
+  const remainderId = useId();
 
   // Short enough that there's nothing to truncate — render as-is.
   if (!isTruncated) {
-    return <p className={className}>{text}</p>;
+    return <p className={`${className ?? ""} wrap-break-word`}>{text}</p>;
   }
 
   // Hard clip with an ellipsis, no toggle (e.g. for a name).
   if (!expandable) {
-    return <p className={className}>{preview}…</p>;
+    return <p className={`${className ?? ""} wrap-break-word`}>{preview}…</p>;
   }
 
   // The portion hidden behind "Read more" — it keeps the leading space that
@@ -43,12 +44,18 @@ export default function ExpandableText({
 
   return (
     <div className={className}>
-      <p>
+      <p className="wrap-break-word">
         {preview}
         {!expanded && "… "}
         {/* grid 0fr -> 1fr lets the browser animate to auto height, no JS
-            measurement needed. The inner element must clip its overflow. */}
+            measurement needed. The inner element must clip its overflow.
+            While collapsed the region is removed from the a11y tree (inert +
+            aria-hidden) so screen readers don't read the hidden text and
+            aria-expanded stays truthful. */}
         <span
+          id={remainderId}
+          inert={!expanded}
+          aria-hidden={!expanded}
           className={`grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none ${
             expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
           }`}
@@ -60,7 +67,8 @@ export default function ExpandableText({
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
         aria-expanded={expanded}
-        className="mt-1 font-medium text-neutral-900 hover:underline focus-visible:underline focus-visible:outline-none"
+        aria-controls={remainderId}
+        className="mt-1 font-medium text-neutral-900 hover:underline focus-visible:underline"
       >
         {expanded ? "Read less" : "Read more"}
       </button>
