@@ -1,7 +1,7 @@
 # Testimonial Card
 
 A production-minded implementation of the **Testimonial Card** challenge from
-[GreatFrontend](https://www.greatfrontend.com/). The brief is a single card, but
+[GreatFrontend](https://www.greatfrontend.com/projects/s/typescript-implementation-with-next-js-and-tailwind-0e1054b7). The brief is a single card, but
 it's built the way a component would be built inside a real design system —
 clear layers, reusable primitives, server-first data, and accessibility treated
 as a requirement rather than a nice-to-have.
